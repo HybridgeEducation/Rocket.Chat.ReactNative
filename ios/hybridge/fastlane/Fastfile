@@ -12,7 +12,6 @@ TARGET_BUNDLES = {
   "ShareRocketChatRN" => "mx.nextia.hybridge.ShareExtension",
   "NotificationService" => "mx.nextia.hybridge.NotificationService"
 }.freeze
-INTERNAL_GROUPS = ["Nextia Team", "Nextia Dev Team"].freeze
 
 platform :ios do
   lane :beta do
@@ -78,11 +77,10 @@ platform :ios do
       ipa: ipa,
       app_identifier: MAIN_BUNDLE,
       apple_id: APP_STORE_APP_ID,
-      changelog: ENV["TESTFLIGHT_CHANGELOG"],
-      distribute_external: false,
-      groups: INTERNAL_GROUPS,
-      uses_non_exempt_encryption: false,
-      wait_processing_timeout_duration: 2700
+      # The internal groups ("Nextia Team", "Nextia Dev Team") have access to every build, so there is nothing
+      # to distribute; pilot's group distribution demands a Beta App Description meant for external testing.
+      skip_submission: true,
+      skip_waiting_for_build_processing: true
     )
   end
 end
