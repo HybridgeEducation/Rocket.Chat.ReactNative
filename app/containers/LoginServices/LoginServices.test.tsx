@@ -1,4 +1,3 @@
-import { Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 import type { ReactNode } from 'react';
@@ -11,18 +10,13 @@ import { setLoginServices } from '~/actions/login';
 import { selectServerRequest } from '~/actions/server';
 import { type IServices } from '~/selectors/login';
 import { type IItemService } from './interfaces';
+import { onPressLoginOnWeb } from './serviceLogin';
 
 jest.mock('~/lib/services/connect', () => ({}));
 
 generateSnapshots(stories);
 
-jest.mock('./serviceLogin', () => ({}));
-
-jest.mock('react-native/Libraries/Linking/Linking', () => {
-	const linking = { openURL: jest.fn() };
-
-	return { ...linking, default: linking };
-});
+jest.mock('./serviceLogin', () => ({ onPressLoginOnWeb: jest.fn() }));
 
 const SERVER = 'https://demo.rocket.chat';
 
@@ -126,7 +120,7 @@ describe('LoginServices', () => {
 		expect(screen.queryByText('Login on web')).toBeNull();
 	});
 
-	it('opens Login on web URL when button is pressed', () => {
+	it('starts the Login on web auth session when button is pressed', () => {
 		const store = createMockedStore();
 		const services = {
 			...buildServices(2),
@@ -141,6 +135,6 @@ describe('LoginServices', () => {
 		);
 
 		fireEvent.press(screen.getByText('Login on web'));
-		expect(Linking.openURL).toHaveBeenCalledWith(`${SERVER}/home?loginClient=mobile`);
+		expect(onPressLoginOnWeb).toHaveBeenCalledWith(SERVER);
 	});
 });

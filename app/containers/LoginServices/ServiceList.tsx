@@ -1,9 +1,8 @@
-import { Linking } from 'react-native';
-
 import Service from './Service';
 import Button from '../Button';
 import { type IServiceList, type IItemService } from './interfaces';
 import I18n from '~/i18n';
+import { onPressLoginOnWeb } from './serviceLogin';
 
 const ServiceList = ({
 	services,
@@ -18,9 +17,7 @@ const ServiceList = ({
 		{showLoginOnWebButton && (
 			<Button
 				title={I18n.t('Login_on_web')}
-				onPress={() => {
-					Linking.openURL(`${server}/home?loginClient=mobile`);
-				}}
+				onPress={() => onPressLoginOnWeb(server)}
 			/>
 		)}
 		{Object.values(services).map((service: IItemService, index: number) => {

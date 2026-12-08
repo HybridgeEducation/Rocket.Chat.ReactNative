@@ -1,10 +1,11 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { Base64 } from 'js-base64';
+import { Platform } from 'react-native';
 
 import Navigation from '~/lib/navigation/appNavigation';
 import { type IItemService, type IOpenSSOWebView, type IServiceLogin } from './interfaces';
-import { random } from '~/lib/methods/helpers';
+import { random } from '~/lib/methods/helpers/random';
 import { loginOAuthOrSso } from '~/lib/services/connect';
 import log, { events, logEvent } from '~/lib/methods/helpers/log';
 import { store } from '~/lib/store/auxStore';
@@ -156,6 +157,26 @@ const openOAuthSession = async (url: string) => {
 			const parsed = parseDeepLinking(result.url);
 			if (parsed) {
 				store.dispatch(deepLinkingOpen(parsed));
+			}
+		}
+	} catch (e) {
+		log(e);
+	}
+};
+
+// Workspaces on 9.x hide OAuth buttons on mobile and log in through the web page, which hands the
+// session back with a rocketchat://auth deep link. Opening that page in the external browser left
+// users on the web app: browsers drop the deep link when the page fires it without a user tap.
+// An auth session (ASWebAuthenticationSession on iOS, Custom Tab on Android) returns it to the app.
+export const onPressLoginOnWeb = async (server: string) => {
+	try {
+		const result = await WebBrowser.openAuthSessionAsync(`${server}/home?loginClient=mobile`, OAUTH_REDIRECT_URL);
+		// On Android the redirect also reaches the app's Linking listener, which handles it; on iOS the
+		// session swallows it, so it is dispatched here. The user started this login, so no consent prompt.
+		if (Platform.OS === 'ios' && result.type === 'success' && 'url' in result && result.url) {
+			const parsed = parseDeepLinking(result.url);
+			if (parsed) {
+				store.dispatch(deepLinkingOpen(parsed, { skipLoginConsent: true }));
 			}
 		}
 	} catch (e) {
