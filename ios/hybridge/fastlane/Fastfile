@@ -8,7 +8,7 @@ TEAM_ID = "2RPW8YD6T7"
 APP_STORE_APP_ID = "1616914004"
 MAIN_BUNDLE = "mx.nextia.hybridge"
 TARGET_BUNDLES = {
-  "RocketChatRN" => MAIN_BUNDLE,
+  "Rocket.Chat" => MAIN_BUNDLE, # the app target; RocketChatRN is only its folder
   "ShareRocketChatRN" => "mx.nextia.hybridge.ShareExtension",
   "NotificationService" => "mx.nextia.hybridge.NotificationService"
 }.freeze
