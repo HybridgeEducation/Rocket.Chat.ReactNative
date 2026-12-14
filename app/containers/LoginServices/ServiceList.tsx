@@ -14,12 +14,7 @@ const ServiceList = ({
 	showLoginOnWebButton
 }: IServiceList & { showLoginOnWebButton: boolean }) => (
 	<>
-		{showLoginOnWebButton && (
-			<Button
-				title={I18n.t('Login_on_web')}
-				onPress={() => onPressLoginOnWeb(server)}
-			/>
-		)}
+		{showLoginOnWebButton && <Button title={I18n.t('Login_on_web')} onPress={() => onPressLoginOnWeb(server)} />}
 		{Object.values(services).map((service: IItemService, index: number) => {
 			if (index > 2 && collapsed) return null;
 
