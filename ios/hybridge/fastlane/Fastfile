@@ -12,6 +12,9 @@ TARGET_BUNDLES = {
   "ShareRocketChatRN" => "mx.nextia.hybridge.ShareExtension",
   "NotificationService" => "mx.nextia.hybridge.NotificationService"
 }.freeze
+EXTERNAL_GROUP = "Hybridge"
+BETA_APP_DESCRIPTION = "App de mensajería de Hybridge Education para docentes, alumnos y equipo interno: chats, " \
+  "canales y notificaciones de chat.hybridge.education. Inicia sesión con tu cuenta de Google de Hybridge."
 
 platform :ios do
   lane :beta do
@@ -77,10 +80,16 @@ platform :ios do
       ipa: ipa,
       app_identifier: MAIN_BUNDLE,
       apple_id: APP_STORE_APP_ID,
-      # The internal groups ("Nextia Team", "Nextia Dev Team") have access to every build, so there is nothing
-      # to distribute; pilot's group distribution demands a Beta App Description meant for external testing.
-      skip_submission: true,
-      skip_waiting_for_build_processing: true
+      # Internal groups ("Nextia Team", "Nextia Dev Team") get every build on their own. The external group
+      # "Hybridge" (teachers, staff) gets each build added and submitted to Beta App Review; the first build
+      # of a version waits ~1 day for Apple, later builds of the same version usually pass at once. A version
+      # already live on the App Store is closed to external testing: bump CFBundleShortVersionString first.
+      distribute_external: true,
+      groups: [EXTERNAL_GROUP],
+      notify_external_testers: true,
+      changelog: ENV.fetch("TESTFLIGHT_CHANGELOG", "Nueva versión #{version}. Prueba iniciar sesión, chats, canales y notificaciones."),
+      beta_app_description: BETA_APP_DESCRIPTION,
+      beta_app_feedback_email: "gerardo.mathus@me.com"
     )
   end
 end

@@ -1,7 +1,7 @@
 name: Hybridge Chat TestFlight
 
 # Builds the Hybridge Chat whitelabel (mx.nextia.hybridge, team 2RPW8YD6T7) and uploads it to TestFlight
-# (internal groups get every build automatically). Run it from the Actions tab, or push a tag named ios-testflight-<anything>.
+# (internal groups get every build; the external group "Hybridge" gets it after Beta App Review). Run it from the Actions tab, or push a tag named ios-testflight-<anything>.
 on:
   workflow_dispatch:
   push:
